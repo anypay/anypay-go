@@ -29,11 +29,11 @@ type PaymentTemplateOutput struct {
 
 // PaymentRequestOptions are the optional settings of a payment request.
 type PaymentRequestOptions struct {
-	// WebhookURL is sent as options.webhook and RedirectURL as
-	// options.redirect (spec decision D3). The spec notes that the server
-	// does not store these two today (x-anypay-compat on createPaymentRequest).
-	WebhookURL  string `json:"webhook,omitempty"`
-	RedirectURL string `json:"redirect,omitempty"`
+	// WebhookURL and RedirectURL are sent as options.webhook_url and
+	// options.redirect_url, the keys the server handler reads and stores.
+	WebhookURL  string `json:"webhook_url,omitempty"`
+	RedirectURL string `json:"redirect_url,omitempty"`
+	Memo        string `json:"memo,omitempty"`
 	// Secret is stored on the invoice. Nothing signs with it today.
 	Secret       string         `json:"secret,omitempty"`
 	Metadata     map[string]any `json:"metadata,omitempty"`
