@@ -17,11 +17,11 @@ const (
 	TypePaymentConfirmingV1 = "com.anypayx.payment.confirming.v1"
 	// TypePaymentConfirmedV1: A payment was confirmed in a block.
 	TypePaymentConfirmedV1 = "com.anypayx.payment.confirmed.v1"
-	// TypePaymentFailedV1: A payment failed or was reverted. Schema only, the server has no publisher yet.
+	// TypePaymentFailedV1: Deprecated by D-5, use payment.reverted. A payment failed or was reverted. No server publisher.
 	TypePaymentFailedV1 = "com.anypayx.payment.failed.v1"
 	// TypePriceUpdatedV1: A stored price for a currency pair changed. Decimals are strings.
 	TypePriceUpdatedV1 = "com.anypayx.price.updated.v1"
-	// TypePaymentRevertedV1: An accepted payment was reverted on chain and the invoice is unpaid again. Overlaps payment.failed.
+	// TypePaymentRevertedV1: An accepted payment was reverted on chain and the invoice is unpaid again. Replaces payment.failed (D-5).
 	TypePaymentRevertedV1 = "com.anypayx.payment.reverted.v1"
 	// TypeAddressSetV1: An account set its receiving address for a chain and currency. No view_key, paymail or note.
 	TypeAddressSetV1 = "com.anypayx.address.set.v1"
@@ -43,7 +43,7 @@ var registered = []Registration{
 	{Type: TypeInvoiceCancelledV1, Source: "/anypay/api", Schema: "com.anypayx.invoice.cancelled.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "invoice.cancelled", newData: func() any { return new(InvoiceCancelledV1) }},
 	{Type: TypePaymentConfirmingV1, Source: "/anypay/api", Schema: "com.anypayx.payment.confirming.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "payment.confirming", newData: func() any { return new(PaymentConfirmingV1) }},
 	{Type: TypePaymentConfirmedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.confirmed.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "payment.confirmed", newData: func() any { return new(PaymentConfirmedV1) }},
-	{Type: TypePaymentFailedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.failed.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "payment.failed", newData: func() any { return new(PaymentFailedV1) }},
+	{Type: TypePaymentFailedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.failed.v1.json", SchemaVersion: 1, Status: "deprecated", LegacyTopic: "payment.failed", newData: func() any { return new(PaymentFailedV1) }},
 	{Type: TypePriceUpdatedV1, Source: "/anypay/prices", Schema: "com.anypayx.price.updated.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(PriceUpdatedV1) }},
 	{Type: TypePaymentRevertedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.reverted.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(PaymentRevertedV1) }},
 	{Type: TypeAddressSetV1, Source: "/anypay/api", Schema: "com.anypayx.address.set.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(AddressSetV1) }},
@@ -230,7 +230,7 @@ type PaymentFailedV1Payment struct {
 	TxID string `json:"txid"`
 }
 
-// PaymentFailedV1: Payment failed (v1). Data for com.anypayx.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.
+// PaymentFailedV1: Payment failed (v1). DEPRECATED by decision D-5 (docs/decisions.md): use com.anypayx.payment.reverted.v1. Data for com.anypayx.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.
 type PaymentFailedV1 struct {
 	// Schema: AccountId.
 	AccountID *int64 `json:"account_id,omitempty"`
@@ -283,7 +283,7 @@ type PaymentRevertedV1Payment struct {
 	TxID string `json:"txid"`
 }
 
-// PaymentRevertedV1: Payment reverted (v1). Data for com.anypayx.payment.reverted.v1. Fires when a payment that the server had accepted is reverted on chain (EVM receipts with status 0). Server today: lib/confirmations.ts revertPayment publishes payment.reverted with the full payments and invoices rows, which carry txhex, tx_key and the invoice secret, access_token, email and headers. v1 is a purpose-built payload with none of those. The invoice goes back to unpaid and the payment becomes failed. DECISION PENDING: this overlaps com.anypayx.payment.failed.v1, which has a schema but no producer; v1 registers both as draft until Steven picks one.
+// PaymentRevertedV1: Payment reverted (v1). Data for com.anypayx.payment.reverted.v1. Fires when a payment that the server had accepted is reverted on chain (EVM receipts with status 0). Server today: lib/confirmations.ts revertPayment publishes payment.reverted with the full payments and invoices rows, which carry txhex, tx_key and the invoice secret, access_token, email and headers. v1 is a purpose-built payload with none of those. The invoice goes back to unpaid and the payment becomes failed. Decision D-5 (docs/decisions.md): this replaces com.anypayx.payment.failed.v1, which is deprecated.
 type PaymentRevertedV1 struct {
 	// Schema: AccountId.
 	AccountID *int64 `json:"account_id,omitempty"`
