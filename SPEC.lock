@@ -1,5 +1,5 @@
 # Contract snapshot this library is built from. Written by scripts/sync-spec.sh.
 repository: https://github.com/anypay/anypay-spec
-ref: feat/test-vectors@d384f05 + feat/openapi@5459000 + feat/server-events@7d50953 (unmerged PRs #24, #23, #22)
-commit: local merge of the three branch heads above (not on GitHub); re-sync from main once #22-#24 merge
-synced: 2026-12-03T00:51:02Z
+ref: feat/test-vectors@d384f05 + feat/openapi@5459000 + feat/server-events@7d50953 + feat/legacy-webhook-normalizer@556761a (unmerged PRs #24, #23, #22, #20)
+commit: local merge of the branch heads above (not on GitHub); re-sync from main once #20-#24 merge
+synced: 2026-12-03T00:59:32Z

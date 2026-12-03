@@ -38,12 +38,12 @@ const (
 )
 
 var registered = []Registration{
-	{Type: TypeInvoiceCreatedV1, Source: "/anypay/api", Schema: "com.anypayx.invoice.created.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(InvoiceCreatedV1) }},
-	{Type: TypeInvoicePaidV1, Source: "/anypay/api", Schema: "com.anypayx.invoice.paid.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(InvoicePaidV1) }},
-	{Type: TypeInvoiceCancelledV1, Source: "/anypay/api", Schema: "com.anypayx.invoice.cancelled.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(InvoiceCancelledV1) }},
-	{Type: TypePaymentConfirmingV1, Source: "/anypay/api", Schema: "com.anypayx.payment.confirming.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(PaymentConfirmingV1) }},
-	{Type: TypePaymentConfirmedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.confirmed.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(PaymentConfirmedV1) }},
-	{Type: TypePaymentFailedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.failed.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(PaymentFailedV1) }},
+	{Type: TypeInvoiceCreatedV1, Source: "/anypay/api", Schema: "com.anypayx.invoice.created.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "invoice.created", newData: func() any { return new(InvoiceCreatedV1) }},
+	{Type: TypeInvoicePaidV1, Source: "/anypay/api", Schema: "com.anypayx.invoice.paid.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "invoice.paid", newData: func() any { return new(InvoicePaidV1) }},
+	{Type: TypeInvoiceCancelledV1, Source: "/anypay/api", Schema: "com.anypayx.invoice.cancelled.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "invoice.cancelled", newData: func() any { return new(InvoiceCancelledV1) }},
+	{Type: TypePaymentConfirmingV1, Source: "/anypay/api", Schema: "com.anypayx.payment.confirming.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "payment.confirming", newData: func() any { return new(PaymentConfirmingV1) }},
+	{Type: TypePaymentConfirmedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.confirmed.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "payment.confirmed", newData: func() any { return new(PaymentConfirmedV1) }},
+	{Type: TypePaymentFailedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.failed.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "payment.failed", newData: func() any { return new(PaymentFailedV1) }},
 	{Type: TypePriceUpdatedV1, Source: "/anypay/prices", Schema: "com.anypayx.price.updated.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(PriceUpdatedV1) }},
 	{Type: TypePaymentRevertedV1, Source: "/anypay/api", Schema: "com.anypayx.payment.reverted.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(PaymentRevertedV1) }},
 	{Type: TypeAddressSetV1, Source: "/anypay/api", Schema: "com.anypayx.address.set.v1.json", SchemaVersion: 1, Status: "draft", LegacyTopic: "", newData: func() any { return new(AddressSetV1) }},

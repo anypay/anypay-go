@@ -125,7 +125,30 @@ if paid, ok := data.(*events.InvoicePaidV1); ok {
 }
 ```
 
-The legacy webhook normalizer (spec PR #20) is not in this version yet.
+### Legacy webhooks
+
+Today the server sends webhooks as a flat invoice row or a `{"topic", "payload"}` message, not as CloudEvents.
+`events.NormalizeLegacy` turns any of these into canonical v1 data, following the spec's
+[legacy webhook normalizer](https://github.com/anypay/anypay-spec/blob/main/docs/legacy-webhook-normalizer.md)
+and passing all of its vectors:
+
+```go
+res := events.NormalizeLegacy(body)
+switch res.Kind {
+case events.LegacyEvent:
+	ev, err := res.ToEvent(deliveryID, time.Now()) // full, validated CloudEvent
+	_ = ev; _ = err
+case events.LegacyCanonical:
+	ev, err := events.Parse(res.Event)
+	_ = ev; _ = err
+case events.LegacyRaw:
+	// unknown topic or status: ignore, and do not log res.Raw (it can hold secrets)
+case events.LegacyError:
+	// res.Code: unrecognized-shape, bad-decimal, conflicting-fields or schema-invalid
+}
+```
+
+The normalizer does not authenticate anything: webhooks are unsigned, so re-read the invoice before acting.
 
 ## What is covered
 
@@ -139,7 +162,7 @@ protocol steps. That test fails when the spec gains an operation that is neither
 make check   # go generate, golangci-lint, go vet, go test -race, and the generated-code staleness check
 ```
 
-The tests run every vector in `testdata/spec/vectors` (http, auth, money, uri, events). The contract files are
+The tests run every vector in `testdata/spec/vectors` (http, auth, money, uri, events, normalizer). The contract files are
 copied from anypay-spec, never edited here:
 
 ```sh

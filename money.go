@@ -7,17 +7,15 @@ import (
 	"fmt"
 	"math"
 	"math/big"
-	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/anypay/anypay-go/internal/decimal"
 )
 
 // ErrInvalidDecimal is returned for a string that is not a canonical decimal
 // (vector error code invalid_decimal).
 var ErrInvalidDecimal = errors.New("anypay: invalid_decimal")
-
-// decimalPattern is common.v1.json#/$defs/Decimal.
-var decimalPattern = regexp.MustCompile(`^-?(0|[1-9][0-9]*)(\.[0-9]+)?$`)
 
 // Decimal is an exact money amount. Money is never a binary float in this
 // library (spec decision D3/D-3).
@@ -37,10 +35,10 @@ type Decimal struct {
 // else that does not match ^-?(0|[1-9][0-9]*)(\.[0-9]+)?$. Digits are kept as
 // given, including trailing zeros.
 func ParseDecimal(s string) (Decimal, error) {
-	if !decimalPattern.MatchString(s) {
+	if !decimal.Valid(s) {
 		return Decimal{}, fmt.Errorf("%w: %q", ErrInvalidDecimal, s)
 	}
-	return Decimal{s: normalizeNegZero(s)}, nil
+	return Decimal{s: decimal.NormalizeNegZero(s)}, nil
 }
 
 // MustDecimal is ParseDecimal that panics on error, for constants.
@@ -59,22 +57,18 @@ func DecimalFromFloat(f float64) (Decimal, error) {
 	if math.IsNaN(f) || math.IsInf(f, 0) {
 		return Decimal{}, fmt.Errorf("%w: %v", ErrInvalidDecimal, f)
 	}
-	return Decimal{s: normalizeNegZero(strconv.FormatFloat(f, 'f', -1, 64))}, nil
+	return Decimal{s: decimal.NormalizeNegZero(strconv.FormatFloat(f, 'f', -1, 64))}, nil
 }
 
 // DecimalFromJSONNumber converts the text of a JSON number to a Decimal
 // exactly. Text that is already canonical is kept; an exponent is expanded
 // ("1e-08" gives "0.00000001").
 func DecimalFromJSONNumber(n json.Number) (Decimal, error) {
-	s := string(n)
-	if decimalPattern.MatchString(s) {
-		return Decimal{s: normalizeNegZero(s)}, nil
+	v, ok := decimal.FromJSONNumber(string(n))
+	if !ok {
+		return Decimal{}, fmt.Errorf("%w: %q", ErrInvalidDecimal, string(n))
 	}
-	r, ok := new(big.Rat).SetString(s)
-	if !ok || !isJSONNumber(s) {
-		return Decimal{}, fmt.Errorf("%w: %q", ErrInvalidDecimal, s)
-	}
-	return Decimal{s: normalizeNegZero(ratString(r))}, nil
+	return Decimal{s: v}, nil
 }
 
 // String returns the canonical decimal string. The zero value gives "0".
@@ -143,37 +137,4 @@ func (d *Decimal) UnmarshalText(b []byte) error {
 	}
 	*d = v
 	return nil
-}
-
-func normalizeNegZero(s string) string {
-	if strings.HasPrefix(s, "-") && strings.Trim(s[1:], "0.") == "" {
-		return s[1:]
-	}
-	return s
-}
-
-var jsonNumberPattern = regexp.MustCompile(`^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$`)
-
-func isJSONNumber(s string) bool { return jsonNumberPattern.MatchString(s) }
-
-// ratString writes r, whose denominator is 2^a * 5^b (r came from decimal
-// text), as a plain decimal with no trailing zeros.
-func ratString(r *big.Rat) string {
-	den := new(big.Int).Set(r.Denom())
-	count := func(p int64) int {
-		n, m, q := 0, new(big.Int), big.NewInt(p)
-		for {
-			if m.Mod(den, q); m.Sign() != 0 {
-				return n
-			}
-			den.Div(den, q)
-			n++
-		}
-	}
-	places := max(count(2), count(5))
-	s := r.FloatString(places)
-	if strings.Contains(s, ".") {
-		s = strings.TrimRight(strings.TrimRight(s, "0"), ".")
-	}
-	return s
 }
